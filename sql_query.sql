@@ -22,3 +22,10 @@ VALUES
     ('Meera Joshi', 'External SSD 1TB', 2, 15000.00, 'Pending');
 
 select * from orders;
+
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    email VARCHAR(100) UNIQUE not null,
+    password VARCHAR(255)
+);
