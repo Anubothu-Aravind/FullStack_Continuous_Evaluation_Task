@@ -1,6 +1,6 @@
 # Order Management System (Full Stack CRUD Application)
 
-A full-stack **Order Management System** built as a Full Stack Continuous Evaluation Task using **MySQL**, **Express (TypeScript)**, and **React (Vite + TypeScript + Axios)**.
+A full-stack **Order Management System** built as a Full Stack Continuous Evaluation Task using **MySQL**, **Express (TypeScript)**, and **React (Vite + TypeScript + Axios)** with **JWT + HTTP-only cookie authentication**.
 
 ## Project Structure
 
@@ -10,21 +10,21 @@ A full-stack **Order Management System** built as a Full Stack Continuous Evalua
 │   ├── package.json
 │   ├── tsconfig.json
 │   └── src/
-│       └── server.ts        # Express REST API connected to MySQL (port 9999)
+│       └── server.ts        # Express REST API + JWT cookie auth (port 9999)
 ├── frontend/
 │   ├── package.json
 │   ├── index.html
 │   └── src/
-│       └── App.tsx          # React CRUD UI using Axios
+│       └── App.tsx          # React Login/Register & CRUD UI using Axios
 ├── images/                  # Screenshots of the running application
-├── sql_query.sql            # Database schema and seed data
+├── sql_query.sql            # Database schema and seed data (orders & users)
 ├── .gitignore
 └── README.md
 ```
 
 ## Database Setup
 
-Run [sql_query.sql](./sql_query.sql) in MySQL to create `order_db` and populate the `orders` table:
+Run [sql_query.sql](./sql_query.sql) in MySQL to create `order_db` along with the `orders` and `users` tables:
 
 ```sql
 CREATE DATABASE order_db;
@@ -38,6 +38,13 @@ CREATE TABLE orders (
     total_price DECIMAL(10, 2) NOT NULL,
     status VARCHAR(20) DEFAULT 'Pending'
 );
+
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    email VARCHAR(100) UNIQUE not null,
+    password VARCHAR(255)
+);
 ```
 
 Update the MySQL pool credentials in [`backend/src/server.ts`](./backend/src/server.ts) if your local MySQL user/password differs.
@@ -46,9 +53,20 @@ Update the MySQL pool credentials in [`backend/src/server.ts`](./backend/src/ser
 
 Base URL: `http://localhost:9999`
 
+### Authentication (JWT + HTTP-only Cookie)
+
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/` | Health/welcome message |
+| `POST` | `/register` | Register a new user (`name`, `email`, `password` hashed with `bcrypt`) |
+| `POST` | `/login` | Verify credentials and set HTTP-only `authToken` JWT cookie |
+| `GET` | `/auth/me` | Check current authenticated user from cookie |
+| `POST` | `/logout` | Clear the `authToken` cookie |
+
+### Order CRUD (Protected by `authenticate` middleware)
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/` | Health/welcome message (public) |
 | `POST` | `/insertorder` | Insert a new order (`customer_name`, `product_name`, `quantity`, `total_price`, `status`) |
 | `GET` | `/getall` | Retrieve all orders |
 | `GET` | `/getorder/:order_id` | Retrieve a single order by `order_id` |
@@ -76,17 +94,29 @@ Runs at `http://localhost:5173`.
 
 ## Screenshots
 
-### Home / Order Form
-![Order Management Home](./images/01-home.png)
+### Login
+![Login Page](./images/01-login.png)
+
+### Register
+![Register Page](./images/02-register.png)
+
+### Home / Order Form (Logged In)
+![Order Management Home](./images/03-home.png)
 
 ### Retrieve All Orders
-![All Orders Table](./images/02-all-orders.png)
+![All Orders Table](./images/04-all-orders.png)
 
 ### Edit Order (Loaded into Form)
-![Edit Order Form](./images/03-edit-order.png)
+![Edit Order Form](./images/05-edit-order.png)
 
 ### Get Order By ID
-![Get Order By ID](./images/04-get-by-id.png)
+![Get Order By ID](./images/06-get-by-id.png)
 
-### Backend API Response (`GET /getall`)
-![Backend API JSON Response](./images/05-backend-api.png)
+### Backend Protected Route (Unauthenticated)
+![Unauthenticated Response](./images/07-backend-unauth.png)
+
+### Backend Auth Check (`GET /auth/me`)
+![Authenticated User Response](./images/08-backend-auth.png)
+
+### Backend API Response (`GET /getall`, Authenticated)
+![Backend API JSON Response](./images/09-backend-api.png)
