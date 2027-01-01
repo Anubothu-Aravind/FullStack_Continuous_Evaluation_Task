@@ -1,6 +1,6 @@
 # Order Management System (Full Stack CRUD Application)
 
-A full-stack **Order Management System** built as a Full Stack Continuous Evaluation Task using **MySQL**, **Express (TypeScript)**, and **React (Vite + TypeScript + Axios)** with **JWT + HTTP-only cookie authentication**.
+A full-stack **Order Management System** built as a Full Stack Continuous Evaluation Task using **MySQL**, **Express (TypeScript)**, and **React (Vite + TypeScript + React Router + Axios)** with **JWT + HTTP-only cookie authentication**.
 
 ## Project Structure
 
@@ -15,7 +15,14 @@ A full-stack **Order Management System** built as a Full Stack Continuous Evalua
 │   ├── package.json
 │   ├── index.html
 │   └── src/
-│       └── App.tsx          # React Login/Register & CRUD UI using Axios
+│       ├── api.ts           # Axios instance (baseURL + withCredentials)
+│       ├── main.tsx         # BrowserRouter wrapper + CSS import
+│       ├── App.tsx          # Routes (/register, /login, /orders, /logout)
+│       ├── App.css          # Basic styling
+│       ├── Register.tsx     # Registration page
+│       ├── Login.tsx        # Login page
+│       ├── Logout.tsx       # Logout handler page
+│       └── Orders.tsx       # Protected Order CRUD page
 ├── images/                  # Screenshots of the running application
 ├── sql_query.sql            # Database schema and seed data (orders & users)
 ├── .gitignore
@@ -48,6 +55,16 @@ CREATE TABLE IF NOT EXISTS users (
 ```
 
 Update the MySQL pool credentials in [`backend/src/server.ts`](./backend/src/server.ts) if your local MySQL user/password differs.
+
+## Frontend Routes
+
+| Route | Component | Description |
+| :--- | :--- | :--- |
+| `/` | `Navigate` | Redirects to `/register` |
+| `/register` | `Register.tsx` | User registration form |
+| `/login` | `Login.tsx` | User login form |
+| `/orders` | `Orders.tsx` | Protected Order Management CRUD page |
+| `/logout` | `Logout.tsx` | Clears auth cookie and redirects to `/login` |
 
 ## API Endpoints
 
@@ -94,16 +111,13 @@ Runs at `http://localhost:5173`.
 
 ## Screenshots
 
-### Login
+### Login (`/login`)
 ![Login Page](./images/01-login.png)
 
-### Register
+### Register (`/register`)
 ![Register Page](./images/02-register.png)
 
-### Home / Order Form (Logged In)
-![Order Management Home](./images/03-home.png)
-
-### Retrieve All Orders
+### Order Management & List (`/orders`)
 ![All Orders Table](./images/04-all-orders.png)
 
 ### Edit Order (Loaded into Form)
